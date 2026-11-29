@@ -1071,7 +1071,7 @@
     {
       "id": "draw-request-check",
       "name": "画图前核对请求",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "description": "准备画图时，让当前聊天模型核对用户是否想生成或修改图片。",
       "category": "creative",
       "tags": [
@@ -1090,13 +1090,13 @@
         "network"
       ],
       "replacesBuiltin": false,
-      "tag": "draw-request-check-v1.0.5",
-      "file": "draw-request-check-v1.0.5.zip",
-      "path": "draw-request-check-v1.0.5/draw-request-check-v1.0.5.zip",
-      "size": 7849,
-      "sha256": "aa67e4bc7b10bacece21c361f7830112b24d5c1d1bffce5410db51a527c0a6b6",
-      "commit": "2b44f179073a0e0a4adf43ad7b53bfca2d61d6da",
-      "publishedAt": "2026-11-27T02:54:48.969Z"
+      "tag": "draw-request-check-v1.0.6",
+      "file": "draw-request-check-v1.0.6.zip",
+      "path": "draw-request-check-v1.0.6/draw-request-check-v1.0.6.zip",
+      "size": 8135,
+      "sha256": "9bcfe9a0abbe083611f5937c5ac4c996b6f49b55c6d9b6f249966c21db9323b8",
+      "commit": "a078095a2f9a79ab1565a762192f74aacfe3d91f",
+      "publishedAt": "2026-11-29T08:55:37.362Z"
     },
     {
       "id": "dream-sleep",
@@ -1906,7 +1906,7 @@
     {
       "id": "local-diary",
       "name": "私人日记",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "description": "给大肥鱼一本只属于她的日记本：每天晚上自己写一篇 md，不限长短、不套模板，只存本地、不发给任何人。会带入当天的聊天、心情和看过的东西，写完回流进记忆，聊天时她还能自己翻旧日记；末尾想许几个愿就许几个。面板里是一本能翻页的日记本，随插件备份一起搬家",
       "category": "tool",
       "tags": [
@@ -1926,13 +1926,13 @@
         "plugin-internals"
       ],
       "replacesBuiltin": false,
-      "tag": "local-diary-v1.2.0",
-      "file": "local-diary-v1.2.0.zip",
-      "path": "local-diary-v1.2.0/local-diary-v1.2.0.zip",
-      "size": 24243,
-      "sha256": "1b153cf7740f91f8feb98c6737f12ecde3bf914122ae499f59e3255c0456c3b4",
-      "commit": "191316ee69e375cdf2d3a7a1e8492c5d1119d5a1",
-      "publishedAt": "2026-11-25T13:08:33.270Z"
+      "tag": "local-diary-v1.2.1",
+      "file": "local-diary-v1.2.1.zip",
+      "path": "local-diary-v1.2.1/local-diary-v1.2.1.zip",
+      "size": 25164,
+      "sha256": "6eab43166932cebc3a75c5bfcfac8cabcee50efdb1778435fde56cde2790694c",
+      "commit": "a078095a2f9a79ab1565a762192f74aacfe3d91f",
+      "publishedAt": "2026-11-29T08:55:37.362Z"
     },
     {
       "id": "love-mode",
@@ -2876,6 +2876,42 @@
       "publishedAt": "2026-11-27T03:01:22.365Z"
     },
     {
+      "id": "qq-call",
+      "name": "QQ语音通话",
+      "version": "0.3.3",
+      "description": "接入 QQ 语音通话：来电先由她自己决定接不接、实时识别对方说话、模型想好后用合成语音回过去，一整轮对话自己跑。",
+      "category": "social",
+      "tags": [
+        "QQ",
+        "语音通话",
+        "实时",
+        "ASR",
+        "TTS"
+      ],
+      "platforms": [
+        "qq"
+      ],
+      "author": "澜",
+      "license": "MIT",
+      "api": 1,
+      "minPluginVersion": "1.2.0",
+      "requires": [],
+      "capabilities": [
+        "process",
+        "network",
+        "filesystem",
+        "plugin-internals"
+      ],
+      "replacesBuiltin": false,
+      "tag": "qq-call-v0.3.3",
+      "file": "qq-call-v0.3.3.zip",
+      "path": "qq-call-v0.3.3/qq-call-v0.3.3.zip",
+      "size": 46335,
+      "sha256": "43cab36f843221a28eddb557e5123bf887dc6809f8badbbff9da973f4c648f29",
+      "commit": "a078095a2f9a79ab1565a762192f74aacfe3d91f",
+      "publishedAt": "2026-11-29T08:55:37.362Z"
+    },
+    {
       "id": "qwen-tts",
       "name": "千问百炼语音",
       "version": "1.0.0",
@@ -2974,8 +3010,8 @@
     {
       "id": "receipt-print",
       "name": "热敏打印",
-      "version": "0.10.3",
-      "description": "把模板和提示词变成热敏小票：首次使用需在面板或聊天确认使用协议；定时或随时触发，纸宽按毫米自适应排版，配图缩放调色后打印并自动切纸；支持真机校准页，量出实际有效宽度并检查图片切边；每次打印在本机保存正文与触发来源备份，备份目录可自定义；内置 ESC/POS 指令表和字节解码，可查打印机状态并把返回字节翻译成中文；打印失败或打印机报错会主动私聊主人。支持 Windows USB 队列、网口 9100、CUPS 和预览。",
+      "version": "0.25.0",
+      "description": "把模板和提示词变成热敏小票，也能直接打印私聊发来的文字、图片和网页链接；说说自动打印、真机校准、ESC/POS 指令表、打印备份和失败私聊。支持 Windows USB 队列、网口 9100、CUPS 和预览。",
       "category": "desktop",
       "tags": [
         "小票",
@@ -2995,13 +3031,13 @@
         "plugin-config"
       ],
       "replacesBuiltin": false,
-      "tag": "receipt-print-v0.10.3",
-      "file": "receipt-print-v0.10.3.zip",
-      "path": "receipt-print-v0.10.3/receipt-print-v0.10.3.zip",
-      "size": 278674,
-      "sha256": "48d00ed53ac9b56c2f9d54b240550b8039b3e08db8eecdd739f0c9dea78c384d",
-      "commit": "b641a9491dee6809c8b0ec2ba6d6df85f39f9f05",
-      "publishedAt": "2026-11-27T02:45:05.749Z"
+      "tag": "receipt-print-v0.25.0",
+      "file": "receipt-print-v0.25.0.zip",
+      "path": "receipt-print-v0.25.0/receipt-print-v0.25.0.zip",
+      "size": 301997,
+      "sha256": "f58282acdbeb863ae738ba9d26a7eb20e158807237de83b4f8255e82032950a7",
+      "commit": "a078095a2f9a79ab1565a762192f74aacfe3d91f",
+      "publishedAt": "2026-11-29T08:55:37.362Z"
     },
     {
       "id": "reminder",
@@ -3568,7 +3604,7 @@
     {
       "id": "smart-search",
       "name": "联网搜索",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "description": "需要时自己查资料、读网页，回答附上来源；默认沿用 DSH 搜索",
       "category": "tool",
       "tags": [
@@ -3588,13 +3624,13 @@
       ],
       "replacesBuiltin": false,
       "homepage": "https://github.com/b1ghawk119/dsh-aurabot-qq-smartsearch-plugin",
-      "tag": "smart-search-v1.0.3",
-      "file": "smart-search-v1.0.3.zip",
-      "path": "smart-search-v1.0.3/smart-search-v1.0.3.zip",
-      "size": 287841,
-      "sha256": "529588234b4dc966c6176b245dfe04868e309416e849628e4755972309efe90b",
-      "commit": "9b3e577853d934f7983f4f4e7ce0427f2356676f",
-      "publishedAt": "2026-11-24T03:18:06.903Z"
+      "tag": "smart-search-v1.0.4",
+      "file": "smart-search-v1.0.4.zip",
+      "path": "smart-search-v1.0.4/smart-search-v1.0.4.zip",
+      "size": 288813,
+      "sha256": "0b3a715bf9b06c78f7be55dc33dd623e61be1d007826581805fa48302e23d168",
+      "commit": "a078095a2f9a79ab1565a762192f74aacfe3d91f",
+      "publishedAt": "2026-11-29T08:55:37.362Z"
     },
     {
       "id": "song",
@@ -4413,5 +4449,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-29T08:54:34.138Z"
+  "generatedAt": "2026-11-29T08:55:37.362Z"
 }
