@@ -3479,6 +3479,33 @@
       "publishedAt": "2026-11-11T08:36:13.298Z"
     },
     {
+      "id": "sl-status",
+      "name": "SnowLuma 状态",
+      "version": "1.0.0",
+      "description": "有人发 #sl 就回一张 SnowLuma 状态卡：版本、平台、运行时长；平台可自定义成任何文字，触发词也能改。",
+      "category": "social",
+      "tags": [
+        "#sl",
+        "状态",
+        "梗",
+        "SnowLuma"
+      ],
+      "author": "HDB-Studio",
+      "license": "MIT",
+      "api": 1,
+      "minPluginVersion": "1.2.0",
+      "requires": [],
+      "capabilities": [],
+      "replacesBuiltin": false,
+      "tag": "sl-status-v1.0.0",
+      "file": "sl-status-v1.0.0.zip",
+      "path": "sl-status-v1.0.0/sl-status-v1.0.0.zip",
+      "size": 4977,
+      "sha256": "65186e3dd52f02e344226f55c9633ee9d862f9b36ec1a9efbd6b4b37e845752e",
+      "commit": "1aa404d76fb8dd5ff6198dd5e809d39259992dfa",
+      "publishedAt": "2026-11-29T08:54:34.138Z"
+    },
+    {
       "id": "sleep",
       "name": "睡觉做梦",
       "version": "2.1.0",
@@ -4386,5 +4413,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-29T08:52:38.286Z"
+  "generatedAt": "2026-11-29T08:54:34.138Z"
 }
