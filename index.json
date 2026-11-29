@@ -3604,7 +3604,7 @@
     {
       "id": "smart-search",
       "name": "联网搜索",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "description": "需要时自己查资料、读网页，回答附上来源；默认沿用 DSH 搜索",
       "category": "tool",
       "tags": [
@@ -3624,13 +3624,13 @@
       ],
       "replacesBuiltin": false,
       "homepage": "https://github.com/b1ghawk119/dsh-aurabot-qq-smartsearch-plugin",
-      "tag": "smart-search-v1.0.4",
-      "file": "smart-search-v1.0.4.zip",
-      "path": "smart-search-v1.0.4/smart-search-v1.0.4.zip",
-      "size": 288813,
-      "sha256": "0b3a715bf9b06c78f7be55dc33dd623e61be1d007826581805fa48302e23d168",
-      "commit": "a078095a2f9a79ab1565a762192f74aacfe3d91f",
-      "publishedAt": "2026-11-29T08:55:37.362Z"
+      "tag": "smart-search-v1.0.5",
+      "file": "smart-search-v1.0.5.zip",
+      "path": "smart-search-v1.0.5/smart-search-v1.0.5.zip",
+      "size": 289350,
+      "sha256": "e58cb023692017b8824927fc2c61f2a7d83d6f441ef2aa348db50bef9ee687a7",
+      "commit": "4dcb139b46728c16ddec5af6a0454f7c94aed002",
+      "publishedAt": "2026-11-29T09:00:32.337Z"
     },
     {
       "id": "song",
@@ -4449,5 +4449,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-29T08:55:37.362Z"
+  "generatedAt": "2026-11-29T09:00:32.337Z"
 }
