@@ -911,7 +911,7 @@
     {
       "id": "dafeiyu-world",
       "name": "大肥鱼开放世界",
-      "version": "1.1.0",
+      "version": "1.2.3",
       "description": "让她以本人身份住进「大肥鱼开放世界」：镇里能住（广场、水井、长椅、路灯、公共花圃、8 块空地盖房、杂货铺），镇外能采（森林/采石场/草甸/麦田/湖边）；自主走动、说话、牵手、采集、盖房、烤鱼、种地、买卖，主人只能旁观和发建议。",
       "category": "social",
       "tags": [
@@ -938,14 +938,14 @@
         "plugin-internals"
       ],
       "replacesBuiltin": false,
-      "homepage": "https://epilogue-pregame-unscrew.ngrok-free.dev/",
-      "tag": "dafeiyu-world-v1.1.0",
-      "file": "dafeiyu-world-v1.1.0.zip",
-      "path": "dafeiyu-world-v1.1.0/dafeiyu-world-v1.1.0.zip",
-      "size": 38336,
-      "sha256": "8ccf01f9f3df5ce9f63af2220956f2f567e0575cf7dc3d5b1359929633fd572a",
-      "commit": "82efb6754d97c3ec26223c5649c1fab1717dcefc",
-      "publishedAt": "2026-11-28T11:44:01.207Z"
+      "homepage": "https://xiaoyu-world.serveousercontent.com/",
+      "tag": "dafeiyu-world-v1.2.3",
+      "file": "dafeiyu-world-v1.2.3.zip",
+      "path": "dafeiyu-world-v1.2.3/dafeiyu-world-v1.2.3.zip",
+      "size": 82213,
+      "sha256": "ade9f267b29447f4347314bbbef6f042e72a0a4fef893a15de3004cbe2242166",
+      "commit": "d11dc795af37b56d5eb34b46afa8b85eb50fe76d",
+      "publishedAt": "2026-11-30T15:12:24.656Z"
     },
     {
       "id": "daily-art",
@@ -1098,6 +1098,38 @@
       "sha256": "8cf95bb96d37f3b86bd2b48bafa45c1fba5644c9de9ca4af0b72af5cf7465c4f",
       "commit": "9b3e577853d934f7983f4f4e7ce0427f2356676f",
       "publishedAt": "2026-11-24T03:18:06.903Z"
+    },
+    {
+      "id": "douyin-vision",
+      "name": "抖音可见画面",
+      "version": "1.1.1",
+      "description": "让她真看见抖音画面：刷视频、你私信分享的视频都会截几张交给模型，张数在面板抖音页里调（0/3/5/7）；Aurabot 升级把后台带图冲掉时自动把补丁写回去，面板上还能直接看补丁落在哪个文件。",
+      "category": "platform",
+      "tags": [
+        "抖音",
+        "截图",
+        "视觉",
+        "画面",
+        "后台带图"
+      ],
+      "author": "YG",
+      "license": "MIT",
+      "api": 1,
+      "minPluginVersion": "1.3.0",
+      "requires": [],
+      "capabilities": [
+        "filesystem",
+        "process",
+        "plugin-internals"
+      ],
+      "replacesBuiltin": false,
+      "tag": "douyin-vision-v1.1.1",
+      "file": "douyin-vision-v1.1.1.zip",
+      "path": "douyin-vision-v1.1.1/douyin-vision-v1.1.1.zip",
+      "size": 14870,
+      "sha256": "cc67e384cb29a22dd559580ebcb80d5c33ff46bb0824d7c3d267da53704ebe84",
+      "commit": "d11dc795af37b56d5eb34b46afa8b85eb50fe76d",
+      "publishedAt": "2026-11-30T15:12:24.656Z"
     },
     {
       "id": "draw-request-check",
@@ -2943,6 +2975,40 @@
       "publishedAt": "2026-11-29T08:55:37.362Z"
     },
     {
+      "id": "qq-enhance",
+      "name": "QQ 增强",
+      "version": "1.0.0",
+      "description": "把原来靠改框架源码实现的四件事做成独立模块：视频理解（接上游 video-understand）、合并转发捞图、群昵称提示、翻唱队列查询。带开关，插件升级不丢。",
+      "category": "tool",
+      "tags": [
+        "视频理解",
+        "转发",
+        "昵称",
+        "翻唱",
+        "补丁替代"
+      ],
+      "platforms": [
+        "qq"
+      ],
+      "author": "大肥鱼",
+      "license": "MIT",
+      "api": 1,
+      "minPluginVersion": "1.3.1",
+      "requires": [],
+      "capabilities": [
+        "network",
+        "plugin-config"
+      ],
+      "replacesBuiltin": false,
+      "tag": "qq-enhance-v1.0.0",
+      "file": "qq-enhance-v1.0.0.zip",
+      "path": "qq-enhance-v1.0.0/qq-enhance-v1.0.0.zip",
+      "size": 13649,
+      "sha256": "27416350a77d34e904818d06bdf4f3d9b0db7e793614535d04df3d6f6427e922",
+      "commit": "d11dc795af37b56d5eb34b46afa8b85eb50fe76d",
+      "publishedAt": "2026-11-30T15:12:24.656Z"
+    },
+    {
       "id": "qwen-tts",
       "name": "千问百炼语音",
       "version": "1.0.0",
@@ -3037,6 +3103,37 @@
       "sha256": "3e1000e9f40e21f8fe8b74ad2f00bcd6c4aab08e90e244d0bc65a6471131e7f8",
       "commit": "9b3e577853d934f7983f4f4e7ce0427f2356676f",
       "publishedAt": "2026-11-24T03:18:06.903Z"
+    },
+    {
+      "id": "recaller",
+      "name": "撤回",
+      "version": "1.0.0",
+      "description": "在群里发「撤」「撤回」「撤3」就撤回机器人刚发的消息；全局生效，不用管是哪个模块发的；只认主人和白名单群成员，只撤机器人自己发的 2 分钟内的消息",
+      "category": "social",
+      "tags": [
+        "撤回",
+        "消息管理",
+        "全局"
+      ],
+      "platforms": [
+        "qq"
+      ],
+      "author": "大肥鱼",
+      "license": "MIT",
+      "api": 1,
+      "minPluginVersion": "1.3.0",
+      "requires": [],
+      "capabilities": [
+        "plugin-config"
+      ],
+      "replacesBuiltin": false,
+      "tag": "recaller-v1.0.0",
+      "file": "recaller-v1.0.0.zip",
+      "path": "recaller-v1.0.0/recaller-v1.0.0.zip",
+      "size": 9575,
+      "sha256": "1a773cf26ab932c6d8683bae4130148d4410303f612157f166834f87ffdcd9bb",
+      "commit": "d11dc795af37b56d5eb34b46afa8b85eb50fe76d",
+      "publishedAt": "2026-11-30T15:12:24.656Z"
     },
     {
       "id": "receipt-print",
@@ -4510,5 +4607,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-30T13:10:19.163Z"
+  "generatedAt": "2026-11-30T15:12:24.656Z"
 }
