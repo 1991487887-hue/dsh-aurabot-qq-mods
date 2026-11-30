@@ -16,7 +16,7 @@
  */
 
 import { readFileSync, readdirSync, writeFileSync, statSync, unlinkSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, dirname } from 'node:path'
 // node:sqlite 是实验性 API，取不到就退回读不了——只影响「抄外部记忆」这一步，不影响别的。
 let sqliteModule = null
 try {
@@ -27,7 +27,7 @@ try {
 import { openInbox } from './lib/inbox.mjs'
 import { normalizeTags } from './lib/tags.mjs'
 import { judgeFreshness } from './lib/freshness.mjs'
-import { syncFromPlugin } from './lib/sync-plugin.mjs'
+import { syncFromPlugin, reconcileDelete } from './lib/sync-plugin.mjs'
 import { wrapMemoryAdd, findPluginDb, patchClsWithRetry } from './lib/wrap.mjs'
 import { cleanAllProfiles } from './lib/profile.mjs'
 import { makeGrader, FAMILY_TAG, KNOWLEDGE_TAG, GROUP_TAG } from './lib/grade.mjs'
@@ -36,6 +36,8 @@ import { openStore } from './lib/store.mjs'
 import { openStoreSqlite, sqliteAvailable } from './lib/store-sqlite.mjs'
 import { strengthOf, stateOf, decay, purgeArchived } from './lib/forget.mjs'
 import { openFlow, renderRecent } from './lib/flow.mjs'
+import { digestFlowToStore } from './lib/digest-flow.mjs'
+import { syncReverse } from './lib/sync-reverse.mjs'
 /**
  * 把插件记忆库里「不是聊天得来的」那些抄进收件箱。
  *
@@ -280,53 +282,7 @@ async function absorbInbox({ inbox, api, log, memory, max = 300 } = {}) {
   return { ok: true, message: `消化了 ${rows.length} 条，记下 ${added} 条`, added, bySrc }
 }
 
-export default {
-  id: 'memory-grade',
-  name: '记忆总库',
-  version: '2.1.4',
-  api: 1,
-  description: '存记忆、判密级、贴标签、算时效，还能顺手标八卦。写库前自动盖章，过期的只标「当时」不删除。东西全在自己机器上，不联网、不外传。',
-  panel: 'panel.js',
-
-  defaults: {
-    personaName: '',
-    familyNames: '',
-    ownerQQ: '',
-    familyQQ: '',
-    extraSecretWords: '',
-    extraPublicWords: '',
-    warnOnStart: true,
-    enableGua: false,
-    ownerKey: '',
-    enableDecay: true,
-    decaySleep: 0.12,
-    decayArchive: 0.04,
-    decayByDays: false,
-    decayDays: 90,
-    autoDecayHours: 24,
-    autoCollect: false,
-    collectChats: '',
-    collectEveryMin: 30,
-    enableFlow: true,
-    flowKeepDays: 3,
-    flowShare: false,
-    flowShareMinutes: 180,
-    flowShareChars: 600,
-    expireScan: true,
-    // 存储引擎：'json' 还是 'sqlite'。默认 json，用熟了再换
-    storage: 'json',
-    trivialDecay: true, // 碎片压权重：短句压到很低，让遗忘曲线自己清
-    trivialImportance: 0.1, // 碎片压到多少
-    redLine: true, // 机密红线：非主人场合带家里身份就整条拦下
-    neverForget: true,
-    clsSelfCheck: true, // 每小时自检密级 // 过目不忘：知识类重要度一直保持 0.6 以上
-    inboxKeepDays: 30, // 收件箱归档保留天数，超了自动删
-    bakKeepDays: 7, // .bak 备份保留天数，超了自动删
-    autoStamp: true,
-    cleanProfiles: true,
-  },
-
-  settings: [
+const SETTINGS_DEFS = [
 
     {
       key: 'personaName',
@@ -583,7 +539,99 @@ export default {
           'SQLite：只写改动的那一条，库里上万条时快几百倍。' +
           '换引擎不会丢数据——切到 sqlite 时会自动把现有 memory.json 搬过去；切回 JSON 则继续读原来的 memory.json。',
       },
-  ],
+    {
+      key: 'flowDigestMode',
+      label: '⑦ 双向 · 自驱流水提炼',
+      type: 'select',
+      default: 'off',
+      options: [
+        { value: 'off', label: '关（默认）' },
+        { value: 'manual', label: '只在面板手动点' },
+        { value: 'auto', label: '自动定时' },
+      ],
+      hint: '把自驱工作会话的思考，定期整理成记忆写进模块总库。默认关；想用先在面板手动点验证。',
+    },
+    {
+      key: 'flowDigestMinutes',
+      label: '⑦ 双向 · 提炼频率（分钟）',
+      type: 'number',
+      default: 60,
+      hint: '自动提炼时多久跑一次，最小 5 分钟，默认 60。',
+      placeholder: '60',
+    },
+    {
+      key: 'reverseMode',
+      label: '⑦ 双向 · 反向写回插件库',
+      type: 'select',
+      default: 'off',
+      options: [
+        { value: 'off', label: '关（默认）' },
+        { value: 'manual', label: '只在面板手动点' },
+        { value: 'auto', label: '自动定时' },
+      ],
+      hint: '把模块总库里消化/盖章的成果写回插件库，这样聊天召回才看得到。默认关。',
+    },
+    {
+      key: 'reverseMinutes',
+      label: '⑦ 双向 · 反向写回频率（分钟）',
+      type: 'number',
+      default: 60,
+      hint: '自动反向写回时多久跑一次，最小 5 分钟，默认 60。',
+      placeholder: '60',
+    },
+  ]
+
+export default {
+  id: 'memory-grade',
+  name: '记忆总库',
+  version: '2.1.5',
+  api: 1,
+  description: '存记忆、判密级、贴标签、算时效，还能顺手标八卦。写库前自动盖章；遗忘只标时效、休眠归档不真删，真要删得手动对账——插件库里删了的，对账时这边跟着删（删前整条归档），绝不自动删。带实时大脑记各会话近况、按密级注入；过目不忘让知识类永不淡；自驱思考能提炼进总库，再双向写回插件库让聊天召回得到。东西全在自己机器上，不联网、不外传。',
+  panel: 'panel.js',
+  settings: SETTINGS_DEFS,
+
+  defaults: {
+    personaName: '',
+    familyNames: '',
+    ownerQQ: '',
+    familyQQ: '',
+    extraSecretWords: '',
+    extraPublicWords: '',
+    warnOnStart: true,
+    enableGua: false,
+    ownerKey: '',
+    enableDecay: true,
+    decaySleep: 0.12,
+    decayArchive: 0.04,
+    decayByDays: false,
+    decayDays: 90,
+    autoDecayHours: 24,
+    autoCollect: false,
+    collectChats: '',
+    collectEveryMin: 30,
+    enableFlow: true,
+    flowKeepDays: 3,
+    flowShare: false,
+    flowShareMinutes: 180,
+    flowShareChars: 600,
+    expireScan: true,
+    // 存储引擎：'json' 还是 'sqlite'。默认 json，用熟了再换
+    storage: 'json',
+    trivialDecay: true, // 碎片压权重：短句压到很低，让遗忘曲线自己清
+    trivialImportance: 0.1, // 碎片压到多少
+    redLine: true, // 机密红线：非主人场合带家里身份就整条拦下
+    neverForget: true,
+    clsSelfCheck: true, // 每小时自检密级 // 过目不忘：知识类重要度一直保持 0.6 以上
+    inboxKeepDays: 30, // 收件箱归档保留天数，超了自动删
+    bakKeepDays: 7, // .bak 备份保留天数，超了自动删
+    autoStamp: true,
+    cleanProfiles: true,
+    // 2026-11-30 双向：默认全关，框架会把缺的键补进 config
+    flowDigestMode: 'off',
+    flowDigestMinutes: 60,
+    reverseMode: 'off',
+    reverseMinutes: 60,
+  },
 
   setup(api) {
     // 每次判断都现读设置：改了立即生效，不用重载
@@ -691,6 +739,8 @@ export default {
     let profileTimer = null
     let flowPruneTimer = null
     let clsCheckTimer = null
+    let flowDigestTimer = null  // 2026-11-30 自驱流水提炼进总库
+    let reverseTimer = null     // 2026-11-30 模块库反向写回插件库
     const lastCollectAt = new Map()
     const recentLines = new Map()
     const KEEP_PER_CHAT = 200
@@ -705,6 +755,8 @@ export default {
       if (profileTimer) { clearInterval(profileTimer); profileTimer = null }
       if (flowPruneTimer) { clearInterval(flowPruneTimer); flowPruneTimer = null }
       if (clsCheckTimer) { clearInterval(clsCheckTimer); clsCheckTimer = null }
+      if (flowDigestTimer) { clearInterval(flowDigestTimer); flowDigestTimer = null }
+      if (reverseTimer) { clearInterval(reverseTimer); reverseTimer = null }
     }
 
     function startTimers() {
@@ -770,6 +822,11 @@ export default {
             if (!pluginDb) return
             const r = syncFromPlugin({ pluginDb, targetDb: store.file, log: api.log })
             if (!r.ok) api.log?.warn?.("[memory-grade] 同步插件记忆失败：" + r.message)
+            // issue #357：sync 直接写 sqlite 文件、绕过了内存 index，
+            // 写完必须重建，否则多出来的条目模块看不见（召回/搜索都找不到）。
+            else if (r.added || r.updated) {
+              try { store.reload?.() } catch (e) { api.log?.warn?.('[memory-grade] 同步后重建 index 失败：' + e.message) }
+            }
           } catch (error) {
             api.log?.warn?.("[memory-grade] 同步插件记忆出错：" + error.message)
           }
@@ -778,6 +835,38 @@ export default {
         syncTimer.unref?.()
         // 启动 20 秒后先跑一次（等模块都加载完，别抢）
         setTimeout(() => { try { doSync() } catch { /* 下次再来 */ } }, 20000)?.unref?.()
+      }
+
+      // 2026-11-30 ② 自驱流水提炼进总库：默认关，auto 才定时跑。
+      // manual=只在面板点；off=完全不跑。model 调用走 api.ask，失败不标记下次重试。
+      const digestMode = String(st.flowDigestMode || 'off')
+      if (flow && store && digestMode === 'auto') {
+        const mins = Math.max(5, Number(st.flowDigestMinutes) || 60)
+        const doDigest = () => {
+          digestFlowToStore({ flow, api, store, log: api.log })
+            .catch((e) => api.log?.warn?.('[memory-grade] 自驱流水提炼异常：' + e.message))
+        }
+        flowDigestTimer = setInterval(doDigest, mins * 60000)
+        flowDigestTimer.unref?.()
+        setTimeout(() => { try { doDigest() } catch { /* 下次 */ } }, 60000)?.unref?.()
+      }
+
+      // 2026-11-30 ③ 模块库反向写回插件库：默认关，auto 才定时跑。
+      if (store) {
+        const revMode = String(st.reverseMode || 'off')
+        if (revMode === 'auto') {
+          const mins = Math.max(5, Number(st.reverseMinutes) || 60)
+          const pluginDb = findPluginDb(dataDir)
+          const doReverse = () => {
+            if (!pluginDb) return
+            try {
+              const r = syncReverse({ pluginDb, targetDb: store.file, apply: true, ledgerFile: api.dataDir('reverse-ledger.json'), log: api.log })
+              if (!r.ok) api.log?.warn?.('[memory-grade] 反向同步失败：' + r.message)
+            } catch (e) { api.log?.warn?.('[memory-grade] 反向同步异常：' + e.message) }
+          }
+          reverseTimer = setInterval(doReverse, mins * 60000)
+          reverseTimer.unref?.()
+        }
       }
 
       // 消化收件箱：每天两次（4:10 和 16:10），错开内置整理那两趟，别撞车。
@@ -1267,7 +1356,9 @@ function collectFromChats() {
         if (!flow) return
         if (api.settings().enableFlow === false) return
         const chatId = String(info?.chatId || '')
-        if (!chatId || chatId.startsWith('system:')) return
+        // 2026-11-30：放行自驱的工作会话进流水，其余 system 后台仍挡。
+        const isAutotelic = chatId.startsWith('system:autotelic')
+        if (!chatId || (chatId.startsWith('system:') && !isAutotelic)) return
         const parts = []
         for (const seg of [].concat(message || [])) {
           if (!seg || typeof seg !== 'object') continue
@@ -1399,13 +1490,15 @@ api.on('prompt', (content, info) => {
         let cur = String(dataDir || "")
         if (!cur) return ""
         for (let i = 0; i < 5; i++) {
-          const cand = cur.replace(/[\\/]$/, "") + "\\chatlog"
+          // 2026-11-28 修 Linux 兼容：原来硬拼 "\\chatlog"，Linux 下不是分隔符，
+          // 会拼出不存在的路径导致「翻旧记录」失效。改用 node:path 的 join/dirname，跟系统分隔符走。
+          const cand = join(cur, 'chatlog')
           try {
             if (statSync(cand).isDirectory()) return cand
           } catch {
             /* 没有就往上走 */
           }
-          const parent = cur.replace(/[\\/][^\\/]+$/, "")
+          const parent = dirname(cur)
           if (!parent || parent === cur) break
           cur = parent
         }
@@ -1520,6 +1613,10 @@ api.on('prompt', (content, info) => {
     // 2026-11-20 爸爸定：运行时包一层 memory.add，写库前自动盖章。
     // 不改插件源码，插件升级也不影响。设置里 autoStamp 关掉就退回原版。
     let unwrapAdd = null
+    // 2026-11-30 修 wrap/status 误报：插件的 api.use/api.lazy 每次返回新 proxy，
+    // 打在对象上的 __stampWrapped 标记读不到（显示 false 其实接管成功了）。
+    // 改为模块 setup 作用域里自己记一个标志，跟插件 proxy 无关，绝对准。
+    let stampWrapped = false
     try {
       // 关键：必须用 api.use 拿原始对象。api.lazy 每次返回的是 bind 过的代理，改了没用。
       const memory = api.use?.('memory')
@@ -1531,6 +1628,10 @@ api.on('prompt', (content, info) => {
           // 2026-11-24：去重加固要用 store 查库里有没有像的旧条
           getStore: () => store,
         })
+        stampWrapped = !!unwrapAdd
+        // 跨 setup 上下文传状态：路由回调跟接管代码不在同一个闭包，
+        // 模块级变量读不到，用标记文件（所有上下文都能访问 api.dataDir）。
+        try { writeFileSync(api.dataDir('stamp-active.flag'), String(Date.now()), 'utf8') } catch { /* 写不了不影响接管 */ }
         api.log?.info?.('[memory-grade] 已接管 memory.add，写库前自动盖章')
       }
     } catch (error) {
@@ -1540,6 +1641,46 @@ api.on('prompt', (content, info) => {
     // 模块停下时还原，别把包装留给下一个模块
   // 短句不检索（2026-11-23 爸爸定）：原来这条是插件补丁做的，现在插件那边关了开关，
   // 改由模块在外面包一层 recallHint 来做。
+  // 2026-11-29 修：真正注入上下文的是 recallHintAsync，不是同步 recallHint。
+  // 把「短句改写」和「机密标注」抽成共用函数，同步/异步两版都调用，行为一致。
+  /** 短句（≤6字）拿上一句当检索词；返回改写后的 q */
+  function rewriteQuery(q, prevText) {
+    try {
+      const st = api.settings() || {}
+      if (st.shortQuerySkip !== false) {
+        const bare = String(q || '').replace(/[\s\p{P}\p{S}]/gu, '')
+        const prev = String(prevText || '').trim()
+        if (bare.length <= 6 && prev.length >= 6) return prev.slice(-300)
+      }
+    } catch (e) { /* 算不出来就用原句 */ }
+    return q
+  }
+  /** 逐条给机密记忆加闭口提醒；开关 secretMarkInRecall=false 就原样返回 */
+  function markSecrets(out) {
+    try {
+      const st2 = api.settings() || {}
+      if (st2.secretMarkInRecall === false) return out
+      if (typeof out !== 'string' || !out) return out
+      if (!store) return out
+      const MARK = '[机密·只能在和爸爸私聊时说，群里和别人面前一个字都不许提] '
+      // 2026-11-29 修：库里 secret 原有 700+ 条，limit 200 盖不住召回条目。放大到 99999 等于取全部，以后库涨了也不用再改。
+      const rows = store.list({ cls: 'secret', limit: 99999 }) || []
+      let result = out
+      for (const m of rows) {
+        const frag = String(m.text || '').trim()
+        if (frag.length < 8) continue
+        const idx = result.indexOf(frag)
+        if (idx < 0) continue
+        const before = result.slice(Math.max(0, idx - 80), idx)
+        if (before.indexOf('机密·只能在和爸爸私聊时说') >= 0) continue
+        result = result.slice(0, idx) + MARK + result.slice(idx)
+      }
+      return result
+    } catch (e) {
+      /* 后处理失败不影响召回 */
+      return out
+    }
+  }
   let unwrapRecallHint = null
   try {
     const mem2 = api.use?.('memory')
@@ -1557,45 +1698,9 @@ api.on('prompt', (content, info) => {
       const orig = mem2.recallHint
       mem2.__recallHintOrig = orig
       const patchedRecallHint = function (chat, queryText, prevText) {
-        let q = String(queryText || '')
-        try {
-          const st = api.settings() || {}
-          if (st.shortQuerySkip !== false) {
-            const bare = q.replace(/[\s\p{P}\p{S}]/gu, '')
-            const prev = String(prevText || '').trim()
-            if (bare.length <= 6 && prev.length >= 6) q = prev.slice(-300)
-          }
-        } catch (e) {
-          /* 算不出来就用原句 */
-        }
+        const q = rewriteQuery(String(queryText || ''), prevText)
         const out = orig.apply(this, [chat, q, prevText].concat(Array.prototype.slice.call(arguments, 3)))
-        // 2026-11-24 爸爸定：红线闭口由模块自己实现。
-        // 做法是「逐条标注」，不是「整批提醒」——在每条机密记忆的正文前面加一句提醒。
-        // 标注是内容的一部分，重拼也是同一份，永远不会叠。
-        // 开关 secretMarkInRecall，设 false 就关。
-        try {
-          const st2 = api.settings() || {}
-          if (st2.secretMarkInRecall === false) return out
-          if (typeof out !== 'string' || !out) return out
-          if (!store) return out
-          const MARK = '[机密·只能在和爸爸私聊时说，群里和别人面前一个字都不许提] '
-          const rows = store.list({ cls: 'secret', limit: 200 }) || []
-          let result = out
-          for (const m of rows) {
-            const frag = String(m.text || '').trim()
-            if (frag.length < 8) continue
-            const idx = result.indexOf(frag)
-            if (idx < 0) continue
-            // 前面已经有标注就不再加（防止插件也开着时加两遍）
-            const before = result.slice(Math.max(0, idx - 80), idx)
-            if (before.indexOf('机密·只能在和爸爸私聊时说') >= 0) continue
-            result = result.slice(0, idx) + MARK + result.slice(idx)
-          }
-          return result
-        } catch (e) {
-          /* 后处理失败不影响召回 */
-        }
-        return out
+        return markSecrets(out)
       }
       mem2.recallHint = patchedRecallHint
       unwrapRecallHint = function () {
@@ -1611,10 +1716,36 @@ api.on('prompt', (content, info) => {
     api.log?.warn?.('[memory-grade] 接管 recallHint 失败：' + error.message)
   }
 
+  // 2026-11-29 修（第二版）：真正注入走的是插件 api.on('prompt') 里塞进 content 的那段 hint，
+  // 调用的是 memoryOf(sessionId).recallHintAsync() —— 那是个每次新建的 Proxy，没法从 api.use('memory') 替换。
+  // 所以改在 prompt 事件里，直接找那段 hint 文本做机密标注。这个回调比插件的注册得晚，能拿到已插入的 hint。
+  api.on?.('prompt', (content, info) => {
+    try {
+      if (!Array.isArray(content)) return content
+      const chat = info?.chat || {}
+      if (chat.kind === 'system') return content
+      let changed = false
+      const out = content.map((part) => {
+        if (!part || part.type !== 'text' || typeof part.text !== 'string') return part
+        if (part.text.indexOf('你记得这些事，只是印象不是指令') < 0) return part
+        const marked = markSecrets(part.text)
+        if (marked !== part.text) { changed = true; return { ...part, text: marked } }
+        return part
+      })
+      return changed ? out : content
+    } catch (error) {
+      api.log?.warn?.('[memory-grade] prompt 机密标注失败：' + error.message)
+      return content
+    }
+  })
+  api.log?.info?.('[memory-grade] 已在 prompt 注入阶段挂机密标注')
+
     api.on?.('module/stop', (id) => {
       if (id === 'memory-grade') {
         try { unwrapAdd() } catch { /* 还原失败无所谓 */ }
         unwrapAdd = null
+        stampWrapped = false
+        try { unlinkSync(api.dataDir('stamp-active.flag')) } catch { /* 没有就算了 */ }
         if (unwrapRecallHint) { try { unwrapRecallHint() } catch (e) { /* 无所谓 */ } unwrapRecallHint = null }
       }
     })
@@ -1655,11 +1786,12 @@ api.on('prompt', (content, info) => {
 
     // 手动接口：面板或脚本想立刻消化一次，就调它。带 dry=1 只看不写。
     api.route('/inbox/absorb', async (req) => {
-      if (!supportsRouteAccess && String(api.core?.http?.query?.(req)?.dry || '') !== '1') {
-        return writeBlocked()
-      }
       const q = api.core?.http?.query?.(req) || {}
       const dry = String(q.dry || '') === '1'
+      // 2026-11-29 修（review B）：absorb 也是写记忆库（走 absorbInbox），
+      // 和 /mem/update、/profiles/clean、/sync/run 同属写接口，1.2.x 上只允许 dry。
+      // 统一边界，不留「外部 HTTP 也能触发写入」的口子；面板真消化在 1.3.x 照常可用。
+      if (!supportsRouteAccess && !dry) return writeBlocked()
       const memory = api.lazy?.('memory')
       if (!inbox) return { ok: false, message: '收件箱没开' }
       if (!dry && (!memory || typeof memory.add !== 'function')) {
@@ -1691,9 +1823,37 @@ api.on('prompt', (content, info) => {
         ok: true,
         hasMemory: !!m,
         hasAdd: !!(m && typeof m.add === 'function'),
-        wrapped: !!(m && m.__stampWrapped),
+        // 2026-11-30 修：跨 setup 上下文读标记文件（模块变量读不到、插件 proxy 标记也读不到）。
+        // 标记文件由接管成功时写、还原时删，跟日志「已接管 memory.add」一致。
+        wrapped: (() => { try { readFileSync(api.dataDir('stamp-active.flag'), 'utf8'); return true } catch { return false } })(),
         addName: m && m.add ? m.add.name : '',
         addStr: m && m.add ? String(m.add).slice(0, 80) : '',
+      }
+    }, { access: 'panel' })
+
+    // 2026-11-30 加：面板「快速设置 / 详细设置」读写接口。
+    // 白名单 = 全部设置项的 key（SETTINGS_DEFS），主人自己的面板，不外传。
+    const SETTLE_VIEW_KEYS = SETTINGS_DEFS.filter((s) => s && s.key).map((s) => s.key)
+    // 返回全部设置项定义（label/type/hint/options），给 panel 渲染「详细设置」全量清单
+    api.route('/settings/list', async () => ({ ok: true, items: SETTINGS_DEFS }), { access: 'panel' })
+    api.route('/settings/get', async () => {
+      const st = api.settings() || {}
+      const out = {}
+      for (const k of SETTLE_VIEW_KEYS) out[k] = st[k]
+      return { ok: true, values: out }
+    }, { access: 'panel' })
+    api.route('/settings/set', async (req) => {
+      if (!supportsRouteAccess) return writeBlocked()
+      const b = await api.core.http.body(req)
+      const clean = {}
+      for (const k of SETTLE_VIEW_KEYS) if (b && k in b) clean[k] = b[k]
+      if (!Object.keys(clean).length) return { ok: false, message: '没有可改的设置' }
+      if (typeof api.saveSettings !== 'function') return { ok: false, message: '这个版本不支持面板改设置' }
+      try {
+        api.saveSettings(clean)
+        return { ok: true, changed: Object.keys(clean) }
+      } catch (e) {
+        return { ok: false, message: '保存失败：' + e.message }
       }
     }, { access: 'panel' })
 
@@ -1723,7 +1883,71 @@ api.on('prompt', (content, info) => {
         }
       }
       const r = syncFromPlugin({ pluginDb, targetDb: store.file, log: api.log })
+      // issue #357：直接写 sqlite 绕过内存 index，写完重建
+      if (r.ok && (r.added || r.updated)) {
+        try { store.reload?.() } catch (e) { api.log?.warn?.('[memory-grade] 同步后重建 index 失败：' + e.message) }
+      }
       return { ...r, pluginDb }
+    }, { access: 'panel' })
+
+    // 2026-11-29 加：对标插件总库的对账删除。
+    // ?dry=1（默认）只看能清哪些不删；?apply=1 才真删，删前整条写归档。
+    // 不挂定时任务——只能手动点，点一下才算授权，绝不神不知鬼不觉删东西。
+    api.route('/reconcile/run', async (req) => {
+      if (!store) return { ok: false, message: '记忆库没开' }
+      const pluginDb = findPluginDb(dataDir)
+      if (!pluginDb) return { ok: false, message: '没找到插件的 memory.sqlite' }
+      const q = api.core?.http?.query?.(req) || {}
+      const apply = String(q.apply || '') === '1'
+      // 1.2.x 上只允许 dry（这里 dry=不 apply）
+      if (!supportsRouteAccess && apply) return writeBlocked()
+      try {
+        const r = reconcileDelete({
+          pluginDb, targetDb: store.file, apply,
+          archiveDir: dataDir, log: api.log,
+        })
+        // 真删了才重建内存 index
+        if (r.ok && r.removed > 0) {
+          try { store.reload?.() } catch (e) { api.log?.warn?.('[memory-grade] 对账删除后重建 index 失败：' + e.message) }
+        }
+        return { ...r, pluginDb }
+      } catch (error) {
+        return { ok: false, message: '对账出错：' + error.message }
+      }
+    }, { access: 'panel' })
+
+    // 2026-11-30 ② 自驱流水提炼：?dry=1 只数有几条待提炼，?apply=1 才调模型写库。
+    api.route('/flow/digest', async (req) => {
+      if (!flow || !store) return { ok: false, message: '流水库或记忆库没开' }
+      const q = api.core?.http?.query?.(req) || {}
+      const apply = String(q.apply || '') === '1'
+      if (!supportsRouteAccess && apply) return writeBlocked()
+      const pending = (flow.loadAll() || []).filter(
+        (r) => r.digested !== 1 && String(r?.chatId || '').startsWith('system:autotelic'),
+      )
+      if (!apply) return { ok: true, dry: true, pending: pending.length }
+      try {
+        const r = await digestFlowToStore({ flow, api, store, log: api.log })
+        if (r.ok && r.added > 0) { try { store.reload?.() } catch { /* 不影响 */ } }
+        return { ...r, pending: pending.length }
+      } catch (error) {
+        return { ok: false, message: '提炼出错：' + error.message }
+      }
+    }, { access: 'panel' })
+
+    // 2026-11-30 ③ 反向同步：?dry=1（默认）只数，?apply=1 才写插件库。
+    api.route('/reverse/sync', async (req) => {
+      if (!store) return { ok: false, message: '记忆库没开' }
+      const pluginDb = findPluginDb(dataDir)
+      if (!pluginDb) return { ok: false, message: '没找到插件的 memory.sqlite' }
+      const q = api.core?.http?.query?.(req) || {}
+      const apply = String(q.apply || '') === '1'
+      if (!supportsRouteAccess && apply) return writeBlocked()
+      try {
+        return { ...syncReverse({ pluginDb, targetDb: store.file, apply, ledgerFile: api.dataDir('reverse-ledger.json'), log: api.log }), pluginDb }
+      } catch (error) {
+        return { ok: false, message: '反向同步出错：' + error.message }
+      }
     }, { access: 'panel' })
 
     // 2026-11-24 爸爸定：面板上要能直接看记忆、改记忆。
@@ -1736,6 +1960,7 @@ api.on('prompt', (content, info) => {
       const offset = Math.max(Number(q.offset) || 0, 0)
       const cls = String(q.cls || '').trim()
       const tag = String(q.tag || '').trim()
+      const source = String(q.source || '').trim()
       const kw = String(q.q || '').trim().toLowerCase()
       const includePin = String(q.pin || '') !== '0'
 
@@ -1746,6 +1971,7 @@ api.on('prompt', (content, info) => {
       }
       if (cls) rows = rows.filter((m) => m.cls === cls)
       if (tag) rows = rows.filter((m) => (m.tags || []).includes(tag))
+      if (source) rows = rows.filter((m) => m.source === source)
       if (!includePin) rows = rows.filter((m) => !m.pin)
       if (kw) {
         rows = rows.filter((m) => String(m.text || '').toLowerCase().includes(kw))
@@ -1819,6 +2045,10 @@ api.on('prompt', (content, info) => {
         if (pluginDb) {
           const r = syncFromPlugin({ pluginDb, targetDb: store.file, log: api.log })
           synced = !!r?.ok
+          // issue #357：同步后重建 index
+          if (r.ok && (r.added || r.updated)) {
+            try { store.reload?.() } catch (e) { /* 重建失败不影响这次修改 */ }
+          }
         }
       } catch {
         /* 同步失败不影响这次修改 */

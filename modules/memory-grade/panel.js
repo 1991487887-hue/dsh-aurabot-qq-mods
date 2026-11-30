@@ -12,10 +12,19 @@ return function MemoryGradePanel({ toast }) {
   const [memBusy, setMemBusy] = React.useState(false)
   const [q, setQ] = React.useState('')
   const [cls, setCls] = React.useState('')
+  const [src, setSrc] = React.useState('')
   const [openId, setOpenId] = React.useState('')
   const [editText, setEditText] = React.useState('')
   const [editTags, setEditTags] = React.useState('')
   const [editCls, setEditCls] = React.useState('')
+  // 2026-11-29 加：对标插件总库的对账删除
+  const [recon, setRecon] = React.useState(null)
+  const [reconBusy, setReconBusy] = React.useState('')
+  // 2026-11-30 加：自驱流水提炼 + 反向写回插件库
+  const [digest, setDigest] = React.useState(null)
+  const [digestBusy, setDigestBusy] = React.useState('')
+  const [rev, setRev] = React.useState(null)
+  const [revBusy, setRevBusy] = React.useState('')
 
   const load = () => {
     call('/inbox/stats').then(setStats).catch(() => setStats(null))
@@ -36,6 +45,7 @@ return function MemoryGradePanel({ toast }) {
       p.push('offset=' + offset)
       if (q.trim()) p.push('q=' + encodeURIComponent(q.trim()))
       if (cls) p.push('cls=' + cls)
+      if (src) p.push('source=' + encodeURIComponent(src))
       const r = await call('/mem/list?' + p.join('&'))
       if (r.ok) setMem({ items: r.items || [], total: r.total || 0, offset })
       else toast(r.message || '读不了记忆', 'err')
@@ -91,6 +101,39 @@ return function MemoryGradePanel({ toast }) {
   const fmt = (ts) =>
     ts ? new Date(ts).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
 
+  // 可折叠卡片：默认收起，展开状态记在 localStorage，刷新后还在。
+  // 用原生 details/summary，跟 1.3.0 面板自带的折叠一致，不引新组件。
+  const FOLD_KEY = 'mg-fold-state'
+  const readFold = () => {
+    try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {} } catch (e) { return {} }
+  }
+  const FoldCard = ({ id, title, desc, children }) => {
+    // 非受控：展开状态交给原生 details 管，只在挂载时给一次初始值，
+    // onToggle 时把状态写进 localStorage。避免受控 open 与原生展开打架反复横跳。
+    const ref = React.useRef(null)
+    React.useEffect(() => {
+      if (ref.current) ref.current.open = !!readFold()[id]
+    }, [])
+    const onToggle = (e) => {
+      const all = readFold()
+      all[id] = e.target.open
+      try { localStorage.setItem(FOLD_KEY, JSON.stringify(all)) } catch (err) {}
+    }
+    return h('details', {
+      ref: ref,
+      onToggle: onToggle,
+      style: { border: '1px solid var(--ab-border, #e3e8ec)', borderRadius: 8, marginBottom: 10 },
+    },
+      h('summary', {
+        style: { cursor: 'pointer', padding: '10px 12px', fontWeight: 600, listStyle: 'none', display: 'flex', alignItems: 'center', gap: 6 },
+      },
+        h('span', { style: { color: 'var(--ab-muted, #888)', fontSize: 12 } }, '▸'),
+        h('span', null, title),
+        desc ? h('span', { className: 'ab-muted ab-small', style: { fontWeight: 400, marginLeft: 6 } }, '— ' + desc) : null),
+      h('div', { style: { padding: '0 12px 12px' } }, children)
+    )
+  }
+
   const dryRun = async () => {
     setBusy('dry')
     try {
@@ -115,6 +158,50 @@ return function MemoryGradePanel({ toast }) {
       toast(e.message, 'err')
     }
     setBusy('')
+  }
+
+  // 2026-11-29 加：对账删除，dry 只预览、apply 才真删
+  const runRecon = async (apply) => {
+    if (apply && !window.confirm('真删？只会清「插件已没有 + 聊天来源 + 已下架」的条目，删前会写归档。确定继续？')) return
+    setReconBusy(apply ? 'apply' : 'dry')
+    try {
+      const r = await call('/reconcile/run' + (apply ? '?apply=1' : '?dry=1'))
+      setRecon(r)
+      if (!r.ok) toast(r.message || '对账出错', 'err')
+      else if (apply) toast(r.removed ? ('清了 ' + r.removed + ' 条，已归档' + (r.archive ? '：' + r.archive.split(/[\\/]/).pop() : '')) : '没有可清的', 'ok')
+      else toast('能清 ' + r.matches + ' 条', 'ok')
+    } catch (e) {
+      toast(e.message, 'err')
+    }
+    setReconBusy('')
+  }
+
+  // 2026-11-30 加：自驱流水提炼，dry 数条数、apply 才调模型写库
+  const runDigest = async (apply) => {
+    if (apply && !window.confirm('提炼自驱流水？会调模型整理成记忆写进模块总库。确定继续？')) return
+    setDigestBusy(apply ? 'apply' : 'dry')
+    try {
+      const r = await call('/flow/digest' + (apply ? '?apply=1' : '?dry=1'))
+      setDigest(r)
+      if (!r.ok) toast(r.message || '提炼出错', 'err')
+      else if (apply) toast(r.added ? ('写成 ' + r.added + ' 条记忆') : '没提炼出新东西', 'ok')
+      else toast('有 ' + r.pending + ' 条自驱流水待提炼', 'ok')
+    } catch (e) { toast(e.message, 'err') }
+    setDigestBusy('')
+  }
+
+  // 2026-11-30 加：反向写回插件库，dry 数条数、apply 才写
+  const runRev = async (apply) => {
+    if (apply && !window.confirm('写回插件库？会把模块独有的记忆和盖章写回去，写前自动备份。确定继续？')) return
+    setRevBusy(apply ? 'apply' : 'dry')
+    try {
+      const r = await call('/reverse/sync' + (apply ? '?apply=1' : '?dry=1'))
+      setRev(r)
+      if (!r.ok) toast(r.message || '反向同步出错', 'err')
+      else if (apply) toast('回灌 ' + r.add + ' 条、更新 ' + r.update + ' 条', 'ok')
+      else toast('能回灌 ' + r.add + ' 条、更新 ' + r.update + ' 条（只预览）', 'ok')
+    } catch (e) { toast(e.message, 'err') }
+    setRevBusy('')
   }
 
   // 2026-11-24 修：/inbox/stats 返回的字段是 total 和 undone，原来这里找 pending，
@@ -147,6 +234,18 @@ return function MemoryGradePanel({ toast }) {
           h('option', { value: 'secret' }, '秘密'),
           h('option', { value: 'internal' }, '内部'),
           h('option', { value: 'public' }, '公开')),
+        h('select', {
+          className: 'ab-input',
+          value: src,
+          onChange: (e) => setSrc(e.target.value),
+          style: { width: 110 },
+        },
+          h('option', { value: '' }, '全部来源'),
+          h('option', { value: 'autotelic' }, '自驱'),
+          h('option', { value: 'session' }, '聊天'),
+          h('option', { value: 'event' }, '事件'),
+          h('option', { value: 'absorb' }, '外部收录'),
+          h('option', { value: 'knowledge' }, '知识')),
         h(ui.Btn, { small: true, onClick: () => loadMem(0), disabled: memBusy }, '查'),
         h(ui.Btn, { small: true, onClick: () => loadMem(mem.offset + PAGE), disabled: memBusy }, '下一页'),
         h(ui.Btn, { small: true, onClick: () => loadMem(Math.max(0, mem.offset - PAGE)), disabled: memBusy || mem.offset === 0 }, '上一页')),
@@ -245,7 +344,8 @@ return function MemoryGradePanel({ toast }) {
               : null)),
 
     // ---- 消化记录 ----
-    h(ui.Card, {
+    h(FoldCard, {
+      id: 'digest',
       title: '消化记录',
       desc: '每消化一次留一条：进了多少条、从哪来、写进库几条。只留最近 20 次。',
     },
@@ -264,7 +364,8 @@ return function MemoryGradePanel({ toast }) {
                 : null))),
 
     // ---- 自动盖章状态 ----
-    h(ui.Card, {
+    h(FoldCard, {
+      id: 'wrap',
       title: '自动盖章',
       desc: '模块启动时把插件的 memory.add 包一层，写库前自动规整标签、补重要度。不改插件源码，升级也不受影响。',
     },
@@ -282,8 +383,66 @@ return function MemoryGradePanel({ toast }) {
             h('div', { className: 'ab-muted', style: { marginTop: 4 } },
               '想在设置里关掉：找到「写库前自动盖章」开关。'))),
 
+    // ---- 对标插件总库的对账删除（2026-11-29 加）----
+    h(FoldCard, {
+      id: 'reconcile',
+      title: '对账清理',
+      desc: '清掉插件库里已经没有、又已下架的聊天记忆。自驱数据不碰。',
+    },
+      h('div', { className: 'ab-small', style: { lineHeight: 1.8 } },
+        h('div', { className: 'ab-muted', style: { marginBottom: 8 } },
+          '规则：只清「插件已没有 + 聊天来源(session) + 带下架标记(invalidAt/archivedAt)」的，置顶和自驱数据一律不碰。删前整条写进 dropped-*.jsonl 归档，能恢复。不挂定时，只有手动点才删。'),
+        h('div', { className: 'ab-flex', style: { gap: 8, flexWrap: 'wrap' } },
+          h(ui.Btn, { small: true, onClick: () => runRecon(false), disabled: reconBusy !== '' },
+            reconBusy === 'dry' ? '查着呢…' : '检查能清哪些（只预览）'),
+          h(ui.Btn, { small: true, onClick: () => runRecon(true), disabled: reconBusy !== '' },
+            reconBusy === 'apply' ? '清理中…' : '执行清理')),
+        recon
+          ? h('div', { className: 'ab-muted', style: { marginTop: 8 } },
+              recon.ok
+                ? (recon.dry
+                    ? '能清 ' + recon.matches + ' 条（只是预览，没动库）'
+                    : '清了 ' + recon.removed + ' 条' + (recon.archive ? '，归档 ' + recon.archive.split(/[\\/]/).pop() : ''))
+                : '出错：' + (recon.message || '未知'))
+          : null)),
+
+    // ---- 自驱流水提炼 + 反向写回（2026-11-30 加）----
+    h(FoldCard, {
+      id: 'bidir',
+      title: '自驱提炼与双向同步',
+      desc: '把自驱思考提炼成记忆，再把模块成果写回插件库，让聊天召回得到。',
+    },
+      h('div', { className: 'ab-small', style: { lineHeight: 1.8 } },
+        h('div', { className: 'ab-muted', style: { marginBottom: 8 } },
+          '自动开关和频率在「设置」里改（⑦ 双向那组）：提炼/反向各有 关/手动/自动 三档，默认都关。这里是手动验证用的，点一下才算数。'),
+        h('div', { className: 'ab-muted', style: { marginBottom: 6 } }, '① 自驱流水 → 模块总库'),
+        h('div', { className: 'ab-flex', style: { gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+          h(ui.Btn, { small: true, onClick: () => runDigest(false), disabled: digestBusy !== '' },
+            digestBusy === 'dry' ? '查着呢…' : '检查待提炼（只预览）'),
+          h(ui.Btn, { small: true, onClick: () => runDigest(true), disabled: digestBusy !== '' },
+            digestBusy === 'apply' ? '提炼中…' : '提炼并写入')),
+        digest
+          ? h('div', { className: 'ab-muted', style: { marginBottom: 8 } },
+              digest.ok
+                ? (digest.dry ? '待提炼 ' + digest.pending + ' 条（只预览）' : '写成 ' + digest.added + ' 条记忆')
+                : '出错：' + (digest.message || '未知'))
+          : null,
+        h('div', { className: 'ab-muted', style: { marginBottom: 6 } }, '② 模块总库 → 插件库（只回灌字段和独有记忆，不碰召回统计）'),
+        h('div', { className: 'ab-flex', style: { gap: 8, flexWrap: 'wrap' } },
+          h(ui.Btn, { small: true, onClick: () => runRev(false), disabled: revBusy !== '' },
+            revBusy === 'dry' ? '查着呢…' : '检查能回灌（只预览）'),
+          h(ui.Btn, { small: true, onClick: () => runRev(true), disabled: revBusy !== '' },
+            revBusy === 'apply' ? '写回中…' : '写回插件库')),
+        rev
+          ? h('div', { className: 'ab-muted', style: { marginTop: 8 } },
+              rev.ok
+                ? (rev.dry ? '能回灌 ' + rev.add + ' 条、更新 ' + rev.update + ' 条（只预览）' : '回灌 ' + rev.add + ' 条、更新 ' + rev.update + ' 条')
+                : '出错：' + (rev.message || '未知'))
+          : null)),
+
     // ---- 判定规则速查 ----
-    h(ui.Card, {
+    h(FoldCard, {
+      id: 'rules',
       title: '判定规则速查',
       desc: '不用记，出问题时来这儿对一眼。',
     },
@@ -313,7 +472,8 @@ return function MemoryGradePanel({ toast }) {
         h('div', { className: 'ab-muted', style: { paddingLeft: 12 } },
           '置顶固定 1；其余按内容给 0~1，模型没给就用时效建议值。'))),
     // ---- 实时大脑（记录 + 注入，合成一栏说明）----
-    h(ui.Card, {
+    h(FoldCard, {
+      id: 'brain',
       title: '实时大脑',
       desc:
         '把「刚才各会话发生了什么」实时记下来，再按需带进上下文。' +
@@ -340,7 +500,8 @@ return function MemoryGradePanel({ toast }) {
           '建议只留一个：用模块这套就把插件的关掉。'))),
 
     // ---- 说明（放最末，别挡在前面）----
-    h(ui.Card, {
+    h(FoldCard, {
+      id: 'about',
       title: '这套在管什么',
       desc: '想了解原理再看，平时不用管这儿。',
     },

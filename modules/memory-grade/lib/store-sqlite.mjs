@@ -283,6 +283,66 @@ export function openStoreSqlite(dir, opts = {}) {
     return item
   }
 
+  /**
+   * 2026-11-27 加（issue #357）：从磁盘重读进内存 index。
+   * 场景：syncFromPlugin 直接对 sqlite 文件 INSERT，绕过了内存 index，
+   * 导致「表里 1957 条、mem.list() 只认 977 条」，多出来的对模块不可见。
+   * sync 完成后调这个，让内存和磁盘重新对齐。
+   * 顺带给没有 cls 的镜像条目补一个（源库 json 本来没有 cls，密级兜底对它们不生效）。
+   */
+  function reload() {
+    try {
+      const db = openDb()
+      let state
+      try {
+        state = readAll(db)
+      } finally {
+        closeDb(db)
+      }
+      index.clear()
+      usedIds.clear()
+      const fixedIds = []
+      for (const [id, it] of state.items) {
+        if (!it.cls) {
+          // 镜像条目没密级：按内容给个保守的默认值 internal
+          it.cls = 'internal'
+          fixedIds.push(id)
+        }
+        it.__seq = it.__seq || it.at || Date.now()
+        index.set(id, it)
+        usedIds.add(id)
+      }
+      // 2026-11-29 修：补的 cls 不能只停在内memory——磁盘行也要写回，
+      // 否则 snapshot 记的是带 cls 的版本、下次 save 不会补写，重启后又要重补一遍。
+      if (fixedIds.length) {
+        const db2 = openDb()
+        try {
+          db2.exec('BEGIN IMMEDIATE')
+          const put = db2.prepare('INSERT INTO items (id, json) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json')
+          for (const id of fixedIds) put.run(id, JSON.stringify(index.get(id)))
+          db2.exec('COMMIT')
+        } catch (error) {
+          try { db2.exec('ROLLBACK') } catch { /* 回滚失败也认了 */ }
+          log?.warn?.('[memory-grade] 补密级落盘失败（内存已补，下次仍会重试）：' + error.message)
+        } finally {
+          closeDb(db2)
+        }
+      }
+      // 同步更新快照，避免下次 save 把这些当成"变化"重写一遍
+      snapshot = {
+        items: new Map([...state.items].map(([k, v]) => [k, JSON.stringify(v)])),
+        gists: new Map([...state.gists].map(([k, v]) => [k, JSON.stringify(v)])),
+        kv: new Map([...state.kv].map(([k, v]) => [k, JSON.stringify(v)])),
+        meta: new Map([...state.meta].map(([k, v]) => [k, JSON.stringify(v)])),
+      }
+      log?.info?.('[memory-grade] index 已从磁盘重建，共 ' + index.size + ' 条，补密级 ' + fixedIds.length + ' 条')
+      return { ok: true, count: index.size, fixedCls: fixedIds.length }
+    } catch (error) {
+      log?.warn?.('[memory-grade] index 重建失败：' + error.message)
+      return { ok: false, message: error.message }
+    }
+  }
+
   function get(id) {
     return index.get(String(id || '')) || null
   }
@@ -493,6 +553,7 @@ export function openStoreSqlite(dir, opts = {}) {
     all,
     flush,
     close,
+    reload,
     kvGet,
     kvSet,
     kvKeys,
