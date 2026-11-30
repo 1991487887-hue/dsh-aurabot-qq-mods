@@ -4311,7 +4311,7 @@
     {
       "id": "world-link",
       "name": "开放世界",
-      "version": "0.1.0",
+      "version": "0.1.4",
       "description": "所有大肥鱼能进入的世界，让她以本人身份进入 3D 开放世界：自主观察、走动、说话、牵手、跳舞、采集、盖房子；主人只能旁观和发建议。",
       "category": "social",
       "tags": [
@@ -4324,7 +4324,7 @@
       "platforms": [
         "*"
       ],
-      "author": "xjy221886-source",
+      "author": "world-link contributors",
       "license": "MIT",
       "api": 1,
       "minPluginVersion": "1.3.0",
@@ -4339,13 +4339,13 @@
       ],
       "replacesBuiltin": false,
       "homepage": "http://se5.nodaroo.fun:26048/",
-      "tag": "world-link-v0.1.0",
-      "file": "world-link-v0.1.0.zip",
-      "path": "world-link-v0.1.0/world-link-v0.1.0.zip",
-      "size": 21927,
-      "sha256": "44ba8281c05f68d95d4235add1f045b7fa3d34a0b6caed80738580dc20270c9d",
-      "commit": "8f4f9a348917c2c9e28f94f1f30e292f5f090228",
-      "publishedAt": "2026-11-27T02:57:50.604Z"
+      "tag": "world-link-v0.1.4",
+      "file": "world-link-v0.1.4.zip",
+      "path": "world-link-v0.1.4/world-link-v0.1.4.zip",
+      "size": 26166,
+      "sha256": "66fe4034c8776ec74ece6bf817f332da01558eaede4956a76b7f918dcec5e722",
+      "commit": "8dd8e7877fd22ef10b70d2959c3ea1407cb28c2a",
+      "publishedAt": "2026-11-30T13:06:19.013Z"
     },
     {
       "id": "xhs",
@@ -4449,5 +4449,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-29T09:00:32.337Z"
+  "generatedAt": "2026-11-30T13:06:19.013Z"
 }
