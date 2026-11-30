@@ -1969,7 +1969,7 @@
     {
       "id": "local-diary",
       "name": "私人日记",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "description": "给大肥鱼一本只属于她的日记本：每天晚上自己写一篇 md，不限长短、不套模板，只存本地、不发给任何人。会带入当天的聊天、心情和看过的东西，写完回流进记忆，聊天时她还能自己翻旧日记；末尾想许几个愿就许几个。面板里是一本能翻页的日记本，随插件备份一起搬家",
       "category": "tool",
       "tags": [
@@ -1989,13 +1989,13 @@
         "plugin-internals"
       ],
       "replacesBuiltin": false,
-      "tag": "local-diary-v1.2.2",
-      "file": "local-diary-v1.2.2.zip",
-      "path": "local-diary-v1.2.2/local-diary-v1.2.2.zip",
+      "tag": "local-diary-v1.2.3",
+      "file": "local-diary-v1.2.3.zip",
+      "path": "local-diary-v1.2.3/local-diary-v1.2.3.zip",
       "size": 25165,
-      "sha256": "2a3de9043d0f80fe4c801ad290611d291aa5c1426097580cc41c008bd4934bc2",
-      "commit": "8d15ab759d2848a0c863cd74756e9134243655a5",
-      "publishedAt": "2026-11-30T13:09:09.993Z"
+      "sha256": "3560328cfcc8de1b229f258477301744313de581fde662f06b8b8b7889c6e9bc",
+      "commit": "327fd0fc6d3d6d99d7aab1946cd2204e8d2f9a10",
+      "publishedAt": "2026-11-30T15:33:40.778Z"
     },
     {
       "id": "love-mode",
@@ -4607,5 +4607,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-30T15:12:24.656Z"
+  "generatedAt": "2026-11-30T15:33:40.778Z"
 }
