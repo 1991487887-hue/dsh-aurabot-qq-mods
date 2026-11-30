@@ -1101,7 +1101,7 @@
     {
       "id": "dream-sleep",
       "name": "做梦睡觉",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "description": "让她像真人一样睡觉：按睡眠周期一段段做梦、会失眠、入睡快慢随机、醒来时间随机、梦会被白天做过的事影响。",
       "category": "social",
       "tags": [
@@ -1120,13 +1120,13 @@
         "plugin-internals"
       ],
       "replacesBuiltin": false,
-      "tag": "dream-sleep-v3.0.1",
-      "file": "dream-sleep-v3.0.1.zip",
-      "path": "dream-sleep-v3.0.1/dream-sleep-v3.0.1.zip",
+      "tag": "dream-sleep-v3.0.2",
+      "file": "dream-sleep-v3.0.2.zip",
+      "path": "dream-sleep-v3.0.2/dream-sleep-v3.0.2.zip",
       "size": 28863,
-      "sha256": "fb7448e166988110241a24f74d46e53ad97bd1a6bdf5a3babf4540f48e53dcf6",
-      "commit": "b641a9491dee6809c8b0ec2ba6d6df85f39f9f05",
-      "publishedAt": "2026-11-27T02:45:05.749Z"
+      "sha256": "8b2a52d0521922a742a42fbee360f1bd08da979bfee1a7a812c5d2de2bd8faf2",
+      "commit": "8d15ab759d2848a0c863cd74756e9134243655a5",
+      "publishedAt": "2026-11-30T13:09:09.993Z"
     },
     {
       "id": "dsh-image",
@@ -1875,7 +1875,7 @@
     {
       "id": "livin",
       "name": "过日子",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "description": "她自己的一整天：无聊了从乐子清单自己挑一件事——刷抖音、玩游戏、逛B站、写小说、发呆都行，做完看心情分享，下次什么时候醒也她自己定。不是任务清单，是生活。",
       "category": "desktop",
       "tags": [
@@ -1895,18 +1895,18 @@
         "plugin-internals"
       ],
       "replacesBuiltin": false,
-      "tag": "livin-v1.2.2",
-      "file": "livin-v1.2.2.zip",
-      "path": "livin-v1.2.2/livin-v1.2.2.zip",
-      "size": 19102,
-      "sha256": "734b666c64320adcf6af4033418354b81c15c91ce3c608680e1b00bbca65c079",
-      "commit": "516888235eda486dd56ced6e3e71f78b378435a8",
-      "publishedAt": "2026-11-16T01:52:01.821Z"
+      "tag": "livin-v1.2.3",
+      "file": "livin-v1.2.3.zip",
+      "path": "livin-v1.2.3/livin-v1.2.3.zip",
+      "size": 19103,
+      "sha256": "4ceffab8af2e3f7cf5ef65268d6d2dfcd47737393f4ef4d56f7c91c100108b98",
+      "commit": "8d15ab759d2848a0c863cd74756e9134243655a5",
+      "publishedAt": "2026-11-30T13:09:09.993Z"
     },
     {
       "id": "local-diary",
       "name": "私人日记",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "description": "给大肥鱼一本只属于她的日记本：每天晚上自己写一篇 md，不限长短、不套模板，只存本地、不发给任何人。会带入当天的聊天、心情和看过的东西，写完回流进记忆，聊天时她还能自己翻旧日记；末尾想许几个愿就许几个。面板里是一本能翻页的日记本，随插件备份一起搬家",
       "category": "tool",
       "tags": [
@@ -1926,13 +1926,13 @@
         "plugin-internals"
       ],
       "replacesBuiltin": false,
-      "tag": "local-diary-v1.2.1",
-      "file": "local-diary-v1.2.1.zip",
-      "path": "local-diary-v1.2.1/local-diary-v1.2.1.zip",
-      "size": 25164,
-      "sha256": "6eab43166932cebc3a75c5bfcfac8cabcee50efdb1778435fde56cde2790694c",
-      "commit": "a078095a2f9a79ab1565a762192f74aacfe3d91f",
-      "publishedAt": "2026-11-29T08:55:37.362Z"
+      "tag": "local-diary-v1.2.2",
+      "file": "local-diary-v1.2.2.zip",
+      "path": "local-diary-v1.2.2/local-diary-v1.2.2.zip",
+      "size": 25165,
+      "sha256": "2a3de9043d0f80fe4c801ad290611d291aa5c1426097580cc41c008bd4934bc2",
+      "commit": "8d15ab759d2848a0c863cd74756e9134243655a5",
+      "publishedAt": "2026-11-30T13:09:09.993Z"
     },
     {
       "id": "love-mode",
@@ -3259,7 +3259,7 @@
     {
       "id": "routine",
       "name": "作息",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "description": "她的一天的骨架：上班/上学、通勤、在家休息、请假调休，都由这张作息表判定。十一种职业各有一套贴近现实的周班表（护士三班倒、餐饮双班、销售随机商品、高中生晚自习等），也能自己排。上班是干活还是摸鱼、放假是出门还是在家，都由她自己定（默认半小时决定一次）；上班时手上有按职业生成的活，有截止时间，拖过头会被主管说，影响心情。只有「在家休息」的时段才让过日子模块醒来——她上班时不找乐子，到家了才过自己的日子。",
       "category": "desktop",
       "tags": [
@@ -3279,13 +3279,13 @@
         "plugin-internals"
       ],
       "replacesBuiltin": false,
-      "tag": "routine-v1.2.2",
-      "file": "routine-v1.2.2.zip",
-      "path": "routine-v1.2.2/routine-v1.2.2.zip",
+      "tag": "routine-v1.2.3",
+      "file": "routine-v1.2.3.zip",
+      "path": "routine-v1.2.3/routine-v1.2.3.zip",
       "size": 35536,
-      "sha256": "8b99d783b35ba73c286ac33ff2b2f8249f319e93cf37c83decd75424f7ea346b",
-      "commit": "06c5c8b5e0e2a0653f07ad32deb0be392c9b6101",
-      "publishedAt": "2026-11-29T08:51:24.188Z"
+      "sha256": "4da39144575764f85678d954f6acc8b215d70ac80366b997515baa26bf2e4613",
+      "commit": "8d15ab759d2848a0c863cd74756e9134243655a5",
+      "publishedAt": "2026-11-30T13:09:09.993Z"
     },
     {
       "id": "rss-reader",
@@ -4449,5 +4449,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-30T13:06:19.013Z"
+  "generatedAt": "2026-11-30T13:09:09.993Z"
 }
