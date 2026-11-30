@@ -785,6 +785,36 @@
       "publishedAt": "2026-11-28T15:58:21.691Z"
     },
     {
+      "id": "chat-shield",
+      "name": "聊天屏蔽",
+      "version": "1.1.1",
+      "description": "群聊 / 私聊黑名单静默，被拉黑的人她一字不回；自动识别刷屏、复读与机器人互刷，防对话污染。",
+      "category": "manage",
+      "tags": [
+        "黑名单",
+        "屏蔽",
+        "防刷屏",
+        "群管"
+      ],
+      "platforms": [
+        "qq"
+      ],
+      "author": "winston-hoo",
+      "license": "MIT",
+      "api": 1,
+      "minPluginVersion": "1.2.0",
+      "requires": [],
+      "capabilities": [],
+      "replacesBuiltin": false,
+      "tag": "chat-shield-v1.1.1",
+      "file": "chat-shield-v1.1.1.zip",
+      "path": "chat-shield-v1.1.1/chat-shield-v1.1.1.zip",
+      "size": 12078,
+      "sha256": "9bc333b1eeb79079d075e6143e4f685ace90b5d61dc74237e9ae9859465ffab6",
+      "commit": "67f0c2204ab1b16b3f51bed04b29db21850743d3",
+      "publishedAt": "2026-11-30T15:37:05.787Z"
+    },
+    {
       "id": "companion",
       "name": "陪伴记忆",
       "version": "1.0.0",
@@ -4607,5 +4637,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-30T15:36:01.230Z"
+  "generatedAt": "2026-11-30T15:37:05.787Z"
 }
