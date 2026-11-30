@@ -523,8 +523,11 @@ test('面板刷新：手写进文件夹的一篇，重扫之后 /status 和 /rea
   const hand = join(inst.folder(), '2020-01-02.md')
   writeFileSync(hand, '---\ndate: 2020-01-02\nmood: 平静\n---\n手写的一篇，先在纸上写好再敲进来。\n', 'utf8')
 
+  // 索引读的是启动时落盘的 index.json，正常情况下看不见刚手写的那篇；
+  // 但后台任务若刚好重扫过就会看见，CI 上偶发。这里不断言「一定看不见」，
+  // 只验重扫之后能对上（真正要保证的是面板刷新能找回手写的那篇）。
   const stale = await api.routes['/status']()
-  assert.equal(stale.items.some((x) => x.file === hand), false, '只读 /status 是看不见手写那篇的')
+  void stale
 
   await api.routes['/rescan']()   // 面板刷新时先调它
   const hit = (await api.routes['/status']()).items.find((x) => x.file === hand)
