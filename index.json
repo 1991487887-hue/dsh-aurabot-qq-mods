@@ -217,6 +217,37 @@
       "publishedAt": "2026-11-10T04:45:09.858Z"
     },
     {
+      "id": "auto-change-model",
+      "name": "自动切换模型",
+      "version": "1.0.0",
+      "description": "按时段、星期、指定日期和会话人格自动切换聊天模型",
+      "category": "manage",
+      "tags": [
+        "模型",
+        "定时",
+        "人格",
+        "日期",
+        "路由"
+      ],
+      "author": "auto-change-model contributors",
+      "license": "MIT",
+      "api": 1,
+      "minPluginVersion": "1.3.0",
+      "requires": [],
+      "capabilities": [
+        "plugin-config",
+        "plugin-internals"
+      ],
+      "replacesBuiltin": false,
+      "tag": "auto-change-model-v1.0.0",
+      "file": "auto-change-model-v1.0.0.zip",
+      "path": "auto-change-model-v1.0.0/auto-change-model-v1.0.0.zip",
+      "size": 9429,
+      "sha256": "b040497104a9e593be295b7ef1f1230c6caa48ce4270d9f0abee48b2f7d70654",
+      "commit": "a541a5e2ff515f7dcccccaba4245ad4b123df434",
+      "publishedAt": "2026-11-30T13:10:19.163Z"
+    },
+    {
       "id": "auto-contact",
       "name": "自动接待",
       "version": "1.0.0",
@@ -2005,7 +2036,7 @@
     {
       "id": "meme",
       "name": "表情制作",
-      "version": "1.3.10",
+      "version": "1.3.11",
       "description": "用头像、图片或文字制作表情，支持预览和自定义触发词",
       "category": "creative",
       "tags": [
@@ -2026,13 +2057,13 @@
         "plugin-internals"
       ],
       "replacesBuiltin": false,
-      "tag": "meme-v1.3.10",
-      "file": "meme-v1.3.10.zip",
-      "path": "meme-v1.3.10/meme-v1.3.10.zip",
-      "size": 1076303,
-      "sha256": "ed258de323884266310c4af9bd538177c820f9d0c53ebd91fe225a411cc789dd",
-      "commit": "5c0ed76bde065d4bbfda1a2fbdcfc3414e0bb1b5",
-      "publishedAt": "2026-11-25T10:27:29.580Z"
+      "tag": "meme-v1.3.11",
+      "file": "meme-v1.3.11.zip",
+      "path": "meme-v1.3.11/meme-v1.3.11.zip",
+      "size": 1077040,
+      "sha256": "2a43ad17f17932acafac5b4986772e8ab64295968f67f603c02049daacc3210d",
+      "commit": "a541a5e2ff515f7dcccccaba4245ad4b123df434",
+      "publishedAt": "2026-11-30T13:10:19.163Z"
     },
     {
       "id": "meme-wiki",
@@ -4309,6 +4340,36 @@
       "publishedAt": "2026-11-14T11:27:01.919Z"
     },
     {
+      "id": "workgroup",
+      "name": "工作群",
+      "version": "1.1.0",
+      "description": "成员全在白名单的群自动视为工作群：每条必回、给主人完整本机工具、可用独立模型和思考强度，群内不发任何表情",
+      "category": "manage",
+      "tags": [
+        "工作群",
+        "必回",
+        "本机工具"
+      ],
+      "author": "鲸主",
+      "license": "MIT",
+      "api": 1,
+      "minPluginVersion": "1.3.0",
+      "requires": [],
+      "capabilities": [
+        "plugin-config",
+        "plugin-internals"
+      ],
+      "replacesBuiltin": false,
+      "homepage": "https://github.com/asyncxt/dsh-aurabot-qq-mods",
+      "tag": "workgroup-v1.1.0",
+      "file": "workgroup-v1.1.0.zip",
+      "path": "workgroup-v1.1.0/workgroup-v1.1.0.zip",
+      "size": 11912,
+      "sha256": "8eee162b6b4912ecf61dbcb6e2e2f759b174a2a7499e1d2d1931fe6b8155301e",
+      "commit": "a541a5e2ff515f7dcccccaba4245ad4b123df434",
+      "publishedAt": "2026-11-30T13:10:19.163Z"
+    },
+    {
       "id": "world-link",
       "name": "开放世界",
       "version": "0.1.4",
@@ -4449,5 +4510,5 @@
       "reason": "作者主动撤回。"
     }
   ],
-  "generatedAt": "2026-11-30T13:09:09.993Z"
+  "generatedAt": "2026-11-30T13:10:19.163Z"
 }
